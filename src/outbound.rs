@@ -79,6 +79,9 @@ impl Intercept for AwsLoggingInterceptor {
         "OutboundLoggingInterceptor"
     }
 
+    // Client-level before_execution runs before the SDK adds operation metadata.
+    // Start here so the initial log can include both the service and operation;
+    // this excludes time spent applying the SDK's operation configuration.
     fn read_before_serialization(
         &self,
         _context: &BeforeSerializationInterceptorContextRef<'_>,
