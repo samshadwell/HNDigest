@@ -37,24 +37,6 @@ $ DYNAMODB_TABLE=<your_table_name> cargo run --bin add-subscriber you@example.co
 
 Where `<strategy>` is one of `TOP_N#<n>` or `POINT_THRESHOLD#<threshold>` (e.g, `TOP_N#10`). I personally use `POINT_THRESHOLD#250`.
 
-## Outbound call diagnostics
-
-The Lambda logs include structured INFO events for the instrumented DynamoDB, SES, SSM, Algolia and Turnstile clients. Each logical call emits `Outbound call started` and `Outbound call completed` with a shared `call_id`, `service` and `operation`. Completion fields include `outcome` (`success`, `error` or `cancelled`), `duration_ms`, `http_status` when available, and a coarse `error_kind`. Algolia's concurrent requests are named `search_top_k` and `search_by_points`. The JSON request helper treats HTTP 4xx/5xx as errors; a Turnstile verification rejected in a successful HTTP response is instead reported by the existing `CAPTCHA verification failed` log.
-
-AWS durations cover serialization, attempts, retries/backoff and response processing, starting after SDK operation configuration. AWS calls also emit `Outbound attempt completed` events with the same `call_id`, attempt number, status and duration; the logical completion includes the number of attempts. This distinguishes an eventual success after retries from a first-attempt success. These are logical SDK operations, not instrumentation of internal SDK credential-provider traffic. Reqwest durations include the response body and JSON decoding. Logs deliberately omit URLs, headers, request/response bodies, secrets and error messages.
-
-For example, in CloudWatch Logs Insights, select the relevant Lambda log group and use this to compare completed-call counts and latency by outcome (errors divided by all outcomes gives the error rate):
-
-```
-filter fields.message = "Outbound call completed"
-| stats count(*) as calls, avg(fields.duration_ms) as avg_ms, pct(fields.duration_ms, 95) as p95_ms by bin(1h) as period, fields.service, fields.operation, fields.outcome
-| sort period desc
-```
-
-Use `Outbound attempt completed` instead to inspect AWS attempt-level failures and retries. A dropped future logs `cancelled`, but a hard Lambda timeout or process termination cannot emit a completion event. For those, inspect starts and completions by `call_id` and the Lambda request ID; unmatched starts may identify in-flight calls, and will not appear in completion-based rates. A completion can also fall outside the chosen query window, so expand the time range when investigating.
-
-When adding an AWS client, install `AwsLoggingInterceptor` as in `src/outbound.rs`; when adding a JSON HTTP call, use `outbound::request_json` with a stable service and operation name. Lambda `RUST_LOG` must allow INFO for these events.
-
 ## Money
 
 I have no plans to monetize this project in any way (ads, sponsorships, selling the email recipients on the dark web, etc.). It currently costs me $0.02 per month to run for myself and a small handful of subscribers, which AWS graciously rounds down to 0.
