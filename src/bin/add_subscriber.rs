@@ -10,6 +10,13 @@ use std::sync::Arc;
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info")),
+        )
+        .init();
+
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
         eprintln!("Usage: cargo run --bin add-subscriber <email> [strategy]");
@@ -28,7 +35,7 @@ async fn main() -> Result<()> {
 
     println!("Initializing DynamoDB client...");
     let config = aws_config::load_defaults(BehaviorVersion::latest()).await;
-    let dynamodb_client = aws_sdk_dynamodb::Client::new(&config);
+    let dynamodb_client = hndigest::outbound::dynamodb_client(&config);
     let storage_adapter = Arc::new(LambdaStorage::new(dynamodb_client, dynamodb_table));
 
     println!("Creating subscriber for {}", email);

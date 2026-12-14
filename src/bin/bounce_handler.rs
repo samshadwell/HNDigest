@@ -20,7 +20,7 @@ async fn main() -> Result<(), Error> {
         .init();
 
     let config = aws_config::load_defaults(BehaviorVersion::latest()).await;
-    let dynamodb_client = aws_sdk_dynamodb::Client::new(&config);
+    let dynamodb_client = hndigest::outbound::dynamodb_client(&config);
     let dynamodb_table = env::var("DYNAMODB_TABLE")
         .map_err(|_| Error::from("DYNAMODB_TABLE environment variable must be set"))?;
     let storage = Arc::new(LambdaStorage::new(dynamodb_client, dynamodb_table));

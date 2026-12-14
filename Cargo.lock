@@ -1377,6 +1377,8 @@ dependencies = [
  "aws-sdk-dynamodb",
  "aws-sdk-sesv2",
  "aws-sdk-ssm",
+ "aws-smithy-runtime-api",
+ "aws-smithy-types",
  "aws_lambda_events",
  "chrono",
  "email_address",

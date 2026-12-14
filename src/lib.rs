@@ -3,6 +3,7 @@ pub mod bounce;
 pub mod captcha;
 pub mod digest_builder;
 pub mod mailer;
+pub mod outbound;
 pub mod post_fetcher;
 pub mod post_snapshotter;
 pub mod storage;

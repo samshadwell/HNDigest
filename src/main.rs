@@ -56,8 +56,8 @@ async fn handler(_event: LambdaEvent<Value>) -> Result<(), Error> {
     info!("Processing for date: {}", date);
 
     let config = aws_config::load_defaults(BehaviorVersion::latest()).await;
-    let dynamodb_client = aws_sdk_dynamodb::Client::new(&config);
-    let ses_client = aws_sdk_sesv2::Client::new(&config);
+    let dynamodb_client = hndigest::outbound::dynamodb_client(&config);
+    let ses_client = hndigest::outbound::ses_client(&config);
     let storage = Arc::new(LambdaStorage::new(dynamodb_client, dynamodb_table));
     let mailer = Arc::new(hndigest::mailer::SesMailer::new(
         ses_client,

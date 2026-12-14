@@ -3,8 +3,6 @@
 //! Wires lambda_http to the framework-agnostic handler in `hndigest::api`.
 
 use aws_config::BehaviorVersion;
-use aws_sdk_sesv2::Client as SesClient;
-use aws_sdk_ssm::Client as SsmClient;
 use hndigest::api::{ApiRequest, ApiResponse, AppState, handle};
 use hndigest::captcha::TurnstileCaptcha;
 use hndigest::mailer::SesMailer;
@@ -22,8 +20,8 @@ async fn main() -> Result<(), Error> {
         .init();
 
     let config = aws_config::load_defaults(BehaviorVersion::latest()).await;
-    let dynamodb_client = aws_sdk_dynamodb::Client::new(&config);
-    let ses_client = SesClient::new(&config);
+    let dynamodb_client = hndigest::outbound::dynamodb_client(&config);
+    let ses_client = hndigest::outbound::ses_client(&config);
 
     let dynamodb_table = env::var("DYNAMODB_TABLE")
         .map_err(|_| Error::from("DYNAMODB_TABLE environment variable must be set"))?;
@@ -40,7 +38,7 @@ async fn main() -> Result<(), Error> {
 
     // In an ideal world this secret would be passed as an environment variable. Using AWS secrets manager
     // costs money, and SSM is effectively free, so instead we do this.
-    let ssm_client = SsmClient::new(&config);
+    let ssm_client = hndigest::outbound::ssm_client(&config);
     let turnstile_secret = ssm_client
         .get_parameter()
         .name(&turnstile_param)
