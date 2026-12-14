@@ -27,12 +27,11 @@ anyhow = "1"
 email_address = "0.2"
 askama = "0.16"
 aws_lambda_events = { version = "1", default-features = false, features = ["sns"] }
-aws-config = { version = "1", features = ["rustls"] }
-# The SDK's `rustls` feature enables its legacy TLS client. Keep the modern
-# rustls-based HTTPS client (including for musl) without the vulnerable legacy stack.
-aws-sdk-dynamodb = { version = "1", default-features = false, features = ["default-https-client", "rt-tokio"] }
-aws-sdk-sesv2 = { version = "1", default-features = false, features = ["default-https-client", "rt-tokio", "sigv4a"] }
-aws-sdk-ssm = { version = "1", default-features = false, features = ["default-https-client", "rt-tokio"] }
+aws-config = "1"
+# Minimum versions whose default features no longer include the legacy TLS client.
+aws-sdk-dynamodb = "1.142.0"
+aws-sdk-sesv2 = "1.151.0"
+aws-sdk-ssm = "1.141.0"
 aws-smithy-runtime-api = { version = "1", features = ["client"] }
 aws-smithy-types = "1"
 chrono = { version = "0.4", features = ["serde"] }
