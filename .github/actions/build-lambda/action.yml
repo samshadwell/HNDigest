@@ -1,6 +1,11 @@
 name: Build Lambda
 description: Build the Rust Lambda and upload as artifact
 
+inputs:
+  upload-artifact:
+    description: Whether to package and upload the Lambda binaries
+    default: "true"
+
 runs:
   using: composite
   steps:
@@ -26,6 +31,7 @@ runs:
       run: cargo build --release --target x86_64-unknown-linux-musl --bins
 
     - name: Create Lambda zips
+      if: inputs.upload-artifact == 'true'
       shell: bash
       run: |
         # Main digest lambda
@@ -44,6 +50,7 @@ runs:
         rm bootstrap
 
     - name: Upload artifact
+      if: inputs.upload-artifact == 'true'
       uses: actions/upload-artifact@v7
       with:
         name: lambda-zips
