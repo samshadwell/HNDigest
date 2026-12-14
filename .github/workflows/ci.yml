@@ -26,6 +26,9 @@ jobs:
           components: rustfmt, clippy
       - name: Rust Cache
         uses: Swatinem/rust-cache@v2.9.3
+        with:
+          # Shared with the scheduled non-musl cache warmer.
+          shared-key: build
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Run clippy
