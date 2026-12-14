@@ -70,7 +70,7 @@ impl AlgoliaPostFetcher {
             ("filters", format!("created_at_i >= {}", since)),
         ]);
 
-        self.fetch_posts(req).await
+        self.fetch_posts("search_top_k", req).await
     }
 
     async fn fetch_by_points(&self, points: i32, since: i64) -> Result<HashMap<String, Post>> {
@@ -83,7 +83,7 @@ impl AlgoliaPostFetcher {
             ("filters", format!("created_at_i >= {}", since)),
         ]);
         let filtered = self
-            .fetch_posts(req)
+            .fetch_posts("search_by_points", req)
             .await?
             .into_iter()
             .filter(|(_, p)| p.points >= points)
@@ -91,8 +91,13 @@ impl AlgoliaPostFetcher {
         Ok(filtered)
     }
 
-    async fn fetch_posts(&self, req: RequestBuilder) -> Result<HashMap<String, Post>> {
-        let resp: AlgoliaResponse = req.send().await?.json().await?;
+    async fn fetch_posts(
+        &self,
+        operation: &str,
+        req: RequestBuilder,
+    ) -> Result<HashMap<String, Post>> {
+        let resp: AlgoliaResponse =
+            crate::outbound::request_json("algolia", operation, req).await?;
         Ok(resp
             .hits
             .into_iter()

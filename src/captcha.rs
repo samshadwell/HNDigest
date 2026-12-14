@@ -36,13 +36,12 @@ impl TurnstileCaptcha {
 impl Captcha for TurnstileCaptcha {
     async fn verify(&self, token: &str) -> Result<bool> {
         let params = [("secret", self.secret_key.as_str()), ("response", token)];
-        let response = self
+        let request = self
             .http_client
             .post("https://challenges.cloudflare.com/turnstile/v0/siteverify")
-            .form(&params)
-            .send()
-            .await?;
-        let body: TurnstileVerifyResponse = response.json().await?;
+            .form(&params);
+        let body: TurnstileVerifyResponse =
+            crate::outbound::request_json("turnstile", "siteverify", request).await?;
         Ok(body.success)
     }
 }
