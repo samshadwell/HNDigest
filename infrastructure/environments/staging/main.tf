@@ -55,7 +55,7 @@ module "web" {
   ses_from_email           = var.ses_from_email
   ses_reply_to_email       = var.ses_reply_to_email
   lambda_memory_size       = var.lambda_memory_size
-  lambda_timeout           = var.lambda_timeout
+  lambda_timeout           = var.web_lambda_timeout
 
   lambda_exec_role_arn       = module.digest.lambda_exec_role_arn
   lambda_exec_role_id        = module.digest.lambda_exec_role_id
