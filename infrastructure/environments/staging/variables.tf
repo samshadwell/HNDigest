@@ -53,7 +53,13 @@ variable "lambda_memory_size" {
 }
 
 variable "lambda_timeout" {
-  description = "Timeout for Lambda functions in seconds"
+  description = "Timeout for the digest Lambda in seconds"
   type        = number
-  default     = 15
+  default     = 30
+}
+
+variable "web_lambda_timeout" {
+  description = "Timeout for the web API Lambda in seconds"
+  type        = number
+  default     = 3
 }
